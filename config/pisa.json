@@ -1,0 +1,97 @@
+{
+  "_doc": "Pantallas, marcadores y rutas de PISA. El driver no tiene menús fijos en el código: lee esto. Las anclas se comparan sin tildes y en mayúsculas. 'por_validar' marca lo que falta confirmar con captura del usuario de servicio.",
+
+  "pantallas": {
+    "inicio_sesion":        ["INICIO DE SESION", "USUARIO"],
+    "info_inicio_sesion":   ["INFORMACION DE INICIO DE SESION"],
+    "menu_principal":       ["MENU DE JEFE DE CENTRO"],
+    "menu_orden_servicio":  ["CONSULTA/CAPTURA DE O/S", "98. REGRESAR AL MENU PREVIO"],
+    "consulta_orden":       ["CONSULTA/ACTUALIZACION DE ORDEN DE SERVICIO", "NUMERO ORDEN DE SERVICIO", "SUB-ORDEN"],
+    "orden":                ["CONSULTA/ACTUALIZACION DE ORDEN DE SERVICIO", "SELECCIONE UNA DE LAS OPCIONES"],
+    "memo_orden":           ["# O.S:", "TIPO MEMO"],
+    "impresion_orden":      ["IMPRESION DE ORDEN DE SERVICIO"],
+    "programacion_contacto":["PROGRAMACION DE FECHA DE INSTALACION Y CONTACTO"],
+    "orden_completa":       ["ORDEN DE SERVICIO COMPLETA"],
+    "busqueda_numero":      ["BUSQUEDA DE O/S"],
+    "busqueda_detalle":     ["BUSQUEDA DE O/S - PANTALLA DETALLADA", "MEMOS"],
+    "cambio_contrasena":    ["CONTRASENA ACTUAL"]
+  },
+
+  "por_validar": ["busqueda_numero"],
+
+  "marcadores_login": {
+    "auth_rechazada":       ["CPF1107", "CPF1120", "CONTRASENA NO CORRECTA", "NO EXISTE EL USUARIO"],
+    "usuario_inhabilitado": ["CPF1394", "NO PUEDE INICIAR LA SESION"],
+    "cambio_requerido":     ["CPF1393", "HA CADUCADO", "DEBE CAMBIAR LA CONTRASENA"],
+    "sesion_tomada":        ["CPF1220", "YA TIENE UNA SESION", "DISPOSITIVO EN USO"]
+  },
+
+  "marcadores_orden": {
+    "bloqueada":  ["BLOQUEA REG"],
+    "no_existe":  ["ORDEN NO EXISTENTE"]
+  },
+
+  "estados_orden": [
+    { "estado": "POSTEADA", "anclas": ["NUMERO ORDEN POSTEADA", "** POSTEO **"] },
+    { "estado": "CERRADA",  "anclas": ["NUMERO ORDEN CERRADA", "** CERRADO **"] },
+    { "estado": "OBJETADA", "anclas": ["OBJETAD"], "por_validar": true },
+    { "estado": "ABIERTA",  "anclas": ["** ABIERTO **"] },
+    { "estado": "INACTIVA", "anclas": ["* INACTIVO *"] }
+  ],
+
+  "salidas": [
+    { "pantalla": "memo_orden",           "tecla": "F1" },
+    { "pantalla": "impresion_orden",      "tecla": "F1" },
+    { "pantalla": "programacion_contacto","tecla": "F1" },
+    { "pantalla": "orden_completa",       "tecla": "F1" },
+    { "pantalla": "busqueda_detalle",     "tecla": "F1" },
+    { "pantalla": "busqueda_numero",      "tecla": "F1" },
+    { "pantalla": "orden",                "tecla": "F1" },
+    { "pantalla": "consulta_orden",       "tecla": "F7" },
+    { "pantalla": "menu_orden_servicio",  "opcion": "98" }
+  ],
+
+  "salir_aplicativo": "99",
+
+  "_doc_rutas": "Una ruta es una lista de pasos. Tipos: opcion (escribe en el primer campo y Enter), tecla, campo (escribe en el campo de entrada n, 1-based), espera (pantallas aceptadas), leer (guarda la pantalla), leer_paginas (avanza hasta un ancla de fin o páginas vacías), extraer (regex sobre la última lectura). {orden} se reemplaza por el número.",
+
+  "rutas": {
+    "abrir_orden": [
+      { "ir_a_menu": true },
+      { "opcion": "3", "espera": ["menu_orden_servicio"] },
+      { "opcion": "1", "espera": ["consulta_orden"] },
+      { "opcion": "{orden}", "espera": ["orden"], "marcadores": "marcadores_orden" },
+      { "leer": "orden" },
+      { "estado_orden": "orden" }
+    ],
+
+    "memos_inactivas": [
+      { "ir_a_menu": true },
+      { "opcion": "3", "espera": ["menu_orden_servicio"] },
+      { "opcion": "1", "espera": ["consulta_orden"] },
+      { "tecla": "F11", "espera": ["busqueda_numero"] },
+      { "campo": 1, "valor": "{orden}" },
+      { "campo": 2, "valor": "N", "_doc": "solo órdenes abiertas = N (I2-03)" },
+      { "tecla": "ENTER" },
+      { "tecla": "F6", "espera": ["busqueda_detalle"] },
+      { "leer_paginas": { "avanza": "ENTER", "fin_anclas": ["NONE"], "max": 300 }, "guardar": "memos" }
+    ],
+
+    "lectura_suspendidas": [
+      { "ruta": "abrir_orden" },
+      { "extraer": { "fuente": "orden", "campos": { "elaborado": "ELABORADO\\s*:?\\s*(\\d{8})" } } },
+      { "opcion": "17", "espera": ["orden_completa"] },
+      { "leer": "opcion_17" },
+      { "tecla": "F1", "espera": ["orden"] },
+      { "opcion": "11", "espera": ["impresion_orden"] },
+      { "leer": "opcion_11" },
+      { "extraer": { "fuente": "opcion_11", "campos": { "oficina": "CODIGO OFIC\\. COMERCIAL\\.?\\??\\s*(.+?)\\s{2,}" } } },
+      { "tecla": "F1", "espera": ["orden"] },
+      { "opcion": "14", "espera": ["programacion_contacto"] },
+      { "leer": "opcion_14" },
+      { "tecla": "F1", "espera": ["orden"] },
+      { "opcion": "10", "espera": ["memo_orden"] },
+      { "leer_paginas": { "avanza": "AVPAG", "paginas_vacias_fin": 3, "max": 300, "encabezado_debe_contener": "# O.S: {orden}" }, "guardar": "memos" }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "_doc": "Valores por defecto. Una fila vigente en cgt_torrecontrol.parametro con la misma clave (ámbito global, carril o pieza) los reemplaza. Si la BD no responde, la pieza no toca aplicativos.",
+
+  "operacion": {
+    "zona_horaria": "America/Bogota",
+    "dias": ["lun", "mar", "mie", "jue", "vie", "sab"],
+    "horario": {
+      "inicio": "08:00",
+      "fin_turno_analistas": "15:30",
+      "corte": "16:30",
+      "limite_correo_cierre": "17:00"
+    }
+  },
+
+  "reintentos": { "veces": 2, "espera_base_seg": 5 },
+  "red": { "timeout_seg": 5 },
+
+  "credenciales": {
+    "_doc": "Respaldo si la BD no responde: pieza -> recurso -> alias. La fuente principal es cgt_torrecontrol.credencial.",
+    "RPA-01": { "PISA": "rpa01-pisa" },
+    "RPA-02": { "PISA": "rpa02-pisa", "ETA": "rpa02-eta" },
+    "RPA-03": { "GENESYS": "rpa03-genesys" },
+    "INT-ECHO": { "ECHO": "echo" },
+    "INT-CORREO": { "CORREO": "graph" }
+  },
+
+  "pisa": {
+    "timeout_seg": 20,
+    "intervalo_seg": 0.5,
+    "archivo_pantallas": "config/pisa.json"
+  },
+
+  "eta": {
+    "timeout_ms": 60000,
+    "headless": false,
+    "canal": "msedge",
+    "suprimir_sesion_antigua": false,
+    "archivo_selectores": "config/eta.json",
+    "export": { "filtro": "Ordenes GT Suspendidas", "columnas": 119, "estado": "Suspendido" }
+  },
+
+  "trace": {
+    "timeout_seg": 30,
+    "max_reintentos_429": 3,
+    "max_espera_429_seg": 30,
+    "rutas": {
+      "_doc": "Rutas relativas a <CGT13_TRACE_URL>/api/v1. Se ajustan con la guía de integración rev. 9 sin tocar código.",
+      "formulario": "/case/form",
+      "crear": "/case",
+      "caso": "/case/{codigo}",
+      "actualizar": "/case/{codigo}",
+      "casos": "/cases"
+    },
+    "corte": {
+      "pregunta_resultado": "Resultado de la revisión",
+      "valor_resultado": "Excede el limite de productividad",
+      "campo_gestion": "ResponseCase",
+      "valor_gestion": "Cerrado por Agente IA"
+    }
+  },
+
+  "echo": {
+    "timeout_seg": 60,
+    "polling_seg": 30,
+    "polling_max_min": 120,
+    "idioma_id": null,
+    "origen_fecha": "metadata",
+    "prefijo_external_id": "CGT13",
+    "content_type": "audio/mpeg"
+  },
+
+  "correo": {
+    "buzon": "despachoinstalacion2@atlanticqi.com",
+    "graph_url": "https://graph.microsoft.com/v1.0",
+    "asunto_regex": "^OS Inactivas al \\d{2}\\.\\d{2}\\.\\d{4} \\[P2-SEGUIMIENTO\\]",
+    "remitentes": [],
+    "dias_busqueda": 3,
+    "_doc_remitentes": "Se cargan en cgt_torrecontrol.parametro (clave correo.remitentes)."
+  },
+
+  "cierre": {
+    "_doc": "Formato del consolidado por carril. Las 35 columnas de inactivas (Anexo B) y las 3 hojas de suspendidas se cargan como parámetro cuando Producto cierre los formularios de Trace.",
+    "INACTIVAS":   { "asunto": "Consolidado mes de {mes}", "archivo": "Consolidado_inactivas_{fecha}.xlsx", "columnas": [] },
+    "SUSPENDIDAS": { "asunto": "Consolidado de suspensiones hasta el {fecha}", "archivo": "Consolidado_suspensiones_{fecha}.xlsx", "columnas": [] }
+  },
+
+  "insumo": {
+    "INACTIVAS": {
+      "columnas_requeridas": ["ORDEN", "CANAL", "TIPO ORDEN", "SUBCodigo_cancela", "DESC_DEPTO",
+                              "Descrip_Cancela", "ESTATUS", "TIPO SERVICIO"],
+      "estatus_valido": "INACTIVA: OS Cancelada"
+    }
+  }
+}

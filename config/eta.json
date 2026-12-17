@@ -1,0 +1,41 @@
+{
+  "_doc": "Selectores y textos de ETA (Oracle Field Service). Verificados en CGT-10; se ajustan aquí si Oracle cambia la interfaz.",
+
+  "selectores": {
+    "usuario": "#username",
+    "clave": "#password",
+    "iniciar": "#sign-in",
+    "suprimir_sesion": "#delsession",
+    "menu_usuario": "button.user-menu",
+    "cerrar_sesion": "a.item-link",
+    "nav_consola": "a.global-navigation-item--activities",
+    "vista": "button[aria-label='Vista']",
+    "vista_dialogo": "[role=dialog][aria-label='Vista']",
+    "vista_filtro": "input[role=combobox]",
+    "vista_filtro_abrir": "a.oj-searchselect-open-icon",
+    "vista_opciones": "ul.oj-listview-element li",
+    "vista_hijos": "input[type=checkbox][name^='recursively_']",
+    "vista_aplicar": "button[aria-label='Aplicar']",
+    "acciones": "button[aria-label='Acciones']",
+    "exportar": "button[aria-label='Exportar']",
+    "fecha": "button.toolbar-date-picker-button",
+    "dia_anterior": "button[aria-label='Anterior']",
+    "buscar_abrir": "input.global-search-bar-input-button",
+    "buscar_texto": "input[aria-label='Buscar en actividades']",
+    "resultado": "div.global-search-found-item"
+  },
+
+  "titulo_detalle": "Detalles de actividad",
+  "campos_detalle": ["Estado", "Orden de Trabajo", "Etapa Orden", "Codigo Tecnico", "Posicion en la Ruta",
+                     "Tipo Actividad", "Razon de Suspension", "Motivo de Suspensión", "Notas"],
+
+  "titulo_consola": "Consola de despacho",
+
+  "marcadores_login": {
+    "auth_rechazada":   ["NOMBRE DE USUARIO O CONTRASENA NO VALIDO", "CREDENCIALES NO VALIDAS", "INVALID USERNAME OR PASSWORD"],
+    "cambio_requerido": ["CAMBIAR CONTRASENA", "CONTRASENA HA CADUCADO", "PASSWORD HAS EXPIRED", "CHANGE PASSWORD"],
+    "sesion_tomada":    ["SE HA SUPERADO EL NUMERO MAXIMO DE SESIONES", "YA TIENE UNA SESION", "ALREADY LOGGED IN"]
+  },
+
+  "botones_prohibidos": ["Completar", "Suspender", "Guardar", "OK", "Cancelar actividad", "Iniciar", "Reasignar"]
+}

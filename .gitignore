@@ -1,0 +1,45 @@
+# --- Secretos: nunca se versionan (ver .env.example) ---
+.env
+.env.*
+!.env.example
+*.pgpass
+pgpass.conf
+
+# --- Perfil de HostExplorer del robot (lleva host y ajustes de la máquina RPA) ---
+config/hostexplorer/*.hep
+
+# --- Datos de operación: bitácoras, evidencias, insumos y exportes con datos del cliente ---
+runtime/
+*.log
+*.jsonl
+*.png
+*.csv
+*.xlsx
+*.xlsm
+*.mp3
+*.wav
+
+# --- Documentación del cliente: vive fuera del repositorio ---
+*.pdf
+*.pptx
+*.docx
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Editores y sistema ---
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
