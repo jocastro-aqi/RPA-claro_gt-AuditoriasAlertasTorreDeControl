@@ -4,6 +4,9 @@
 !.env.example
 *.pgpass
 pgpass.conf
+[Aa]ccesos*.txt
+*credencial*.txt
+*usuarios*claves*
 
 # --- Perfil de HostExplorer del robot (lleva host y ajustes de la máquina RPA) ---
 config/hostexplorer/*.hep

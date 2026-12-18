@@ -17,13 +17,13 @@
 ## Estructura
 
 ```
-config/         defaults.json · pisa.json · eta.json · hostexplorer/ (perfil .hep, no se versiona)
+config/         defaults.json · pisa.json · eta.json · genesys.json · hostexplorer/ (perfil .hep, no se versiona)
 sql/            000_roles · 001_esquema · 002_semilla (piezas apagadas, alias, parámetros) · 003_permisos
 src/cgt13/
   core/         errores, secretos, configuración en capas, BD, bitácora, arnés de ejecución
   drivers/      pisa · eta · trace_api · echo_api · correo_graph · genesys · http
   piezas/       rpa01_pisa · rpa02_eta_pisa · rpa03_genesys · int_echo · int_corte · int_cierre · int_correo
-  cli/          ejecutar · diagnostico_pisa · diagnostico_eta
+  cli/          ejecutar · diagnostico_pisa · diagnostico_eta · diagnostico_genesys
 tests/          pruebas con dobles: no tocan aplicativos, BD ni correo reales
 ```
 
@@ -61,11 +61,28 @@ Los diagnósticos no necesitan BD y solo leen:
 .\.venv\Scripts\cgt13-pisa-diagnostico                                   # conexión TCP
 .\.venv\Scripts\cgt13-pisa-diagnostico --login --alias rpa01-pisa --orden 26814106
 .\.venv\Scripts\cgt13-eta-diagnostico --login --alias rpa02-eta --exportar
+.\.venv\Scripts\cgt13-genesys-diagnostico --login --mfa manual --id <ID o enlace del memo>
 ```
 
 Mientras llegan los usuarios de servicio (DEP-03), el alias puede apuntar en `.env.local` a un usuario autorizado para pruebas. ETA y PISA son monosesión: el diagnóstico no cierra una sesión que el usuario tenga abierta en otro equipo.
 
 Estado verificado el 17-dic: ETA responde y su pantalla de inicio de sesión conserva los selectores (`#username`, `#password`, `#sign-in`). PISA no responde desde fuera de la red del cliente: hay que probarlo en la máquina RPA. La ruta `memos_inactivas` tiene la pantalla `busqueda_numero` marcada como por validar: confirmar sus anclas con la primera captura del diagnóstico.
+
+## Genesys (RPA-03)
+
+- **Organización:** `cac1.pure.cloud`, tomada del enlace del memo de PISA.
+- **Inicio de sesión:** acepta la página propia de Genesys (`login.cac1.pure.cloud`, con correo y contraseña en la misma pantalla; selectores verificados el 18-dic sin credenciales) y el flujo Okta por pasos, si la organización entra por SSO. Las pantallas se reconocen en español o inglés (`config/genesys.json`).
+- **El MFA no se salta:**
+  - Con `genesys.mfa = "totp"`, el robot calcula el código con la semilla que enrola el dueño de la cuenta (`CGT13_SECRET_RPA03_GENESYS_TOTP`).
+  - Con `"manual"` (solo en el diagnóstico), la persona escribe el código en el navegador.
+  - La sesión queda guardada en `runtime/genesys/` (no se versiona) para no repetir el MFA en cada corrida.
+- **Búsqueda (I3-02 / S3-02):**
+  - `busqueda.modo = "url"` abre la interacción con su ID; el enlace del memo de PISA apunta ahí.
+  - `"filtro"` sigue la vista Interacciones → Filtros → «ID DE CONVERSACIÓN», con el día de la llamada.
+- **Descarga (I3-03 / S3-03):** desde «Información de grabación», formato MP3, botón «Descargar».
+- **Asesor de Guatemala o llamada inexistente:** la fila queda `bloqueada` con `llamada = no` y no va a Echo (D-07, RS-11).
+- **Si Genesys no responde:** espera 5 minutos, reintenta y, si sigue caído, deja el evento `ESCALAR_SUPERVISOR`.
+- **Si TI habilita la API de Genesys Cloud:** `genesys.modo = "api"` usa OAuth client credentials con el lote de grabaciones, sin tocar la pieza (DEP-13).
 
 ## Ejecución
 
@@ -86,6 +103,6 @@ Salida: `0` ok · `1` error · `2` sin BD (no toca aplicativos) · `3` pieza apa
 | INT-CORTE | 2 | Completa la Gestión final y cierra caso por caso | Prueba de calibración 9 (DEP-12); confirmar rutas y nombres de campos con la guía de Trace rev. 9 |
 | INT-CORREO | 3 | Busca, descarga, deduplica y valida el archivo | Acceso Graph (DEP-10) y remitentes en `correo.remitentes` |
 | RPA-02 | 3 | Export de ETA, lectura de PISA y detalle de ETA | Usuarios de servicio; regla de la fila celeste del día (RS-09) en el detalle |
-| RPA-03 | 3 | Pendiente | Ruta de descarga en Genesys y usuario (DEP-03, DEP-13) |
+| RPA-03 | 3 | Okta con MFA (TOTP o manual), apertura de la interacción por URL o por filtro, descarga del MP3, «no» para asesores de Guatemala; modo API si TI lo habilita | Usuario y semilla TOTP (DEP-03), URL del portal y región, validar selectores de la descarga y la vista sin permiso (DEP-02) |
 
 Fuera de este repositorio: los agentes AG-I y AG-S. Entregan y reciben trabajo por la tabla `trabajo` (una fila por orden, carril y día) y `llamada`.

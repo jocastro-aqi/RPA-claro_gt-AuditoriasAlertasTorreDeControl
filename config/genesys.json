@@ -1,0 +1,65 @@
+{
+  "_doc": "Genesys Cloud por interfaz (RPA-03). Inicio de sesión por el portal Okta y descarga del MP3 desde el detalle de la interacción (Guía de aplicaciones 4.2, captura del 15-dic). Lo marcado en por_validar se confirma con la primera sesión real del diagnóstico.",
+  "por_validar": ["busqueda.filtro", "busqueda.fecha", "descarga.formato", "descarga.sin_permiso"],
+
+  "login": {
+    "_doc": "Dos variantes: la página propia de Genesys Cloud (login.cac1.pure.cloud: correo y contraseña en la misma pantalla, verificado el 18-dic sin credenciales) y Okta por pasos (usuario -> método «Contraseña» -> clave -> Google Authenticator). Español o inglés según el navegador.",
+    "usuario": "input#email, input[name='identifier'], input[type='email'], input[autocomplete='username']",
+    "clave": "input[type='password'], input[name='credentials.passcode']",
+    "codigo_mfa": "input[name='credentials.passcode'], input[autocomplete='one-time-code'], input[name='code'], input[type='text'][autocomplete='off']",
+    "titulos": ["h1", "h2", "[data-se='o-form-head']"],
+    "pantallas": {
+      "mfa":      ["GOOGLE AUTHENTICATOR", "CODIGO DE VERIFICACION", "VERIFICATION CODE", "AUTENTICACION DE DOS FACTORES", "TWO-FACTOR"],
+      "clave":    ["CONTRASENA", "PASSWORD"],
+      "metodo":   ["METODO DE SEGURIDAD", "SECURITY METHOD", "VERIFIQUE SU IDENTIDAD", "VERIFY IT"],
+      "usuario":  ["INICIAR SESION", "SIGN IN"]
+    },
+    "botones": {
+      "siguiente":   ["Siguiente", "Next"],
+      "iniciar":     ["Iniciar sesión", "Sign In", "Log In"],
+      "verificar":   ["Verificar", "Verify"],
+      "seleccionar": ["Seleccionar", "Select"],
+      "metodo_clave": ["Contraseña", "Password"]
+    },
+    "_doc_dentro": "Fragmentos de la URL de la aplicación ya abierta (apps.<región>/directory). No usar el dominio solo: la página de inicio de sesión también es pure.cloud.",
+    "dentro": ["/directory/#", "//apps."],
+    "marcadores": {
+      "auth_rechazada":   ["UNABLE TO SIGN IN", "NO SE PUDO INICIAR SESION", "CONTRASENA INCORRECTA", "INCORRECT PASSWORD"],
+      "cambio_requerido": ["PASSWORD HAS EXPIRED", "LA CONTRASENA HA CADUCADO", "CHANGE YOUR PASSWORD", "CAMBIAR SU CONTRASENA"],
+      "bloqueado":        ["ACCOUNT IS LOCKED", "CUENTA ESTA BLOQUEADA"]
+    }
+  },
+
+  "busqueda": {
+    "_doc": "modo 'url' abre la interacción directo con su ID: es el mismo enlace que trae el memo de PISA (https://apps.cac1.pure.cloud/directory/#/analytics/interactions/<ID>/admin). modo 'filtro' sigue la vista Interacciones -> Filtros -> ID DE CONVERSACIÓN con el rango de fechas que cubre el día de la llamada (I3-02 / S3-02).",
+    "modo": "url",
+    "url_interaccion": "https://apps.{region}/directory/#/analytics/interactions/{id}/admin",
+    "url_interacciones": "https://apps.{region}/directory/#/analytics/interactions",
+    "filtro": {
+      "abrir": "button[aria-label*='iltro'], button[aria-label*='ilter']",
+      "buscar": "input[placeholder*='Buscar filtros'], input[placeholder*='Search filters']",
+      "opcion": "ID DE CONVERSACIÓN",
+      "valor": "input[type='text']:visible",
+      "fila": "table tbody tr"
+    },
+    "fecha": {
+      "abrir": "button[aria-label*='echa'], button[aria-label*='ate']",
+      "modo_dia": "Día",
+      "entrada": "input[placeholder*='/']",
+      "formato": "%d/%m/%Y",
+      "aplicar": ["Aplicar", "Apply"]
+    },
+    "sin_datos": ["NO HAY DATOS DISPONIBLES", "NO DATA AVAILABLE"]
+  },
+
+  "descarga": {
+    "seccion": ["Información de grabación", "Recording Information"],
+    "formato": "select",
+    "formato_valor": "MP3",
+    "boton": ["Descargar", "Download"],
+    "sin_permiso": ["NO TIENE PERMISO", "NO TIENE LOS PERMISOS", "PERMISSION", "NOT AUTHORIZED", "NO AUTORIZADO"],
+    "campos_detalle": ["Hora de inicio", "Hora de finalización", "Cola", "Dirección"]
+  },
+
+  "botones_prohibidos": ["ELIMINAR", "DELETE", "BORRAR", "AGREGAR ANOTACION", "ADD ANNOTATION", "EDITAR EVALUACION"]
+}

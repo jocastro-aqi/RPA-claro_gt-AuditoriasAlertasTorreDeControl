@@ -39,6 +39,21 @@
     "export": { "filtro": "Ordenes GT Suspendidas", "columnas": 119, "estado": "Suspendido" }
   },
 
+  "genesys": {
+    "_doc": "modo 'ui' (Playwright por el portal Okta) o 'api' (OAuth client credentials, si TI lo habilita: entonces RPA-03 deja de ser RPA, DEP-13). mfa 'totp' toma la semilla de CGT13_SECRET_<ALIAS>_TOTP; 'manual' solo sirve en el diagnóstico.",
+    "modo": "ui",
+    "archivo_selectores": "config/genesys.json",
+    "timeout_ms": 60000,
+    "headless": false,
+    "canal": "msedge",
+    "mfa": "totp",
+    "mfa_manual_seg": 180,
+    "recordar_sesion": true,
+    "espera_falla_min": 5,
+    "api": { "timeout_seg": 60, "polling_seg": 5, "polling_max_seg": 600 },
+    "paso_por_carril": { "INACTIVAS": "I3-03", "SUSPENDIDAS": "S3-03" }
+  },
+
   "trace": {
     "timeout_seg": 30,
     "max_reintentos_429": 3,

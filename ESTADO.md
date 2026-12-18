@@ -8,9 +8,9 @@
 |---|---|
 | Análisis del requerimiento y propuesta de reducción | ✅ Cerrado: aprobado en la especificación v1.2 (16-dic) |
 | Documento para la BA (PDF de 4 páginas) | ✅ Entregado · ⚠️ la sección 3 no refleja aún D-28/D-29 |
-| Proyecto base `cgt13_rpa` | ✅ Construido, 19 pruebas en verde, subido a GitHub |
+| Proyecto base `cgt13_rpa` | ✅ Construido, 35 pruebas en verde, subido a GitHub |
 | Base de datos (esquema `cgt_torrecontrol` en `pma_cgt10`) | 🟡 Scripts listos, **sin ejecutar** (sin acceso de red a ginebrat) |
-| Inicio de sesión PISA / ETA | 🟡 Código y diagnósticos listos; ETA verificado sin credenciales; PISA sin probar |
+| Inicio de sesión PISA / ETA / Genesys | 🟡 Código y diagnósticos listos; ETA verificado sin credenciales; PISA y Genesys sin probar |
 | Usuarios de servicio, llaves de Trace/Echo, buzón | 🔴 Pendientes del cliente (DEP-03, DEP-06, DEP-10) |
 
 ---
@@ -67,10 +67,10 @@ Se armó a partir de lo útil de `GUIA_BASE_NUEVO_RPA.md`: núcleo, inicio de se
   - `trace_api`: crear caso idempotente, completar paso con token de concurrencia.
   - `echo_api`: carga, polling y resultados.
   - `correo_graph`: buscar, descargar adjuntos y enviar.
-  - `genesys`: stub.
+  - `genesys`: Playwright por el portal Okta (MFA con TOTP o manual), interacción por URL o filtro, descarga del MP3, «no» para asesores de Guatemala; alternativa por API si TI la habilita.
 - `piezas/`: las 7 piezas de la tabla anterior. Todas nacen **apagadas** y se encienden por etapa.
-- `cli/`: `cgt13 <PIEZA>` para la tarea programada; `cgt13-pisa-diagnostico` y `cgt13-eta-diagnostico` para probar inicio de sesión en solo lectura, sin BD.
-- `tests/`: 19 pruebas con dobles (terminal de PISA, transporte HTTP, BD falsa).
+- `cli/`: `cgt13 <PIEZA>` para la tarea programada; `cgt13-pisa-diagnostico`, `cgt13-eta-diagnostico` y `cgt13-genesys-diagnostico` para probar inicio de sesión en solo lectura, sin BD.
+- `tests/`: 35 pruebas con dobles (terminal de PISA, transporte HTTP, BD falsa).
 
 ### 1.4 Base de datos
 - **Decisión:** no se crea base nueva. Las tablas van en el esquema **`cgt_torrecontrol`** dentro de **`pma_cgt10`** en ginebrat (PostgreSQL 16), con roles propios aislados de PMA.
@@ -94,7 +94,7 @@ Se armó a partir de lo útil de `GUIA_BASE_NUEVO_RPA.md`: núcleo, inicio de se
 
 | Qué | Resultado |
 |---|---|
-| Pruebas automáticas | 19/19 en verde |
+| Pruebas automáticas | 35/35 en verde |
 | Importación de todos los módulos y JSON de configuración | OK |
 | Conexión a ETA desde el equipo de desarrollo | OK |
 | Selectores de la pantalla de inicio de sesión de ETA (`#username`, `#password`, `#sign-in`) | Vigentes (sin credenciales) |
@@ -115,7 +115,7 @@ Se armó a partir de lo útil de `GUIA_BASE_NUEVO_RPA.md`: núcleo, inicio de se
 | DEP-06 | Espacios y llaves de API de Trace; workspace, llave y `segmentAnalysisID` de Echo | INT-ECHO, INT-CORTE, INT-CIERRE |
 | DEP-10 | Buzón y permisos de Microsoft Graph | INT-CORREO, envío de INT-CIERRE |
 | DEP-12 | Prueba de calibración 9 | Encender INT-CORTE |
-| DEP-13 | Volumen y forma de descarga de Genesys | RPA-03 |
+| DEP-13 | Volumen y tiempo de descarga de Genesys; API de Genesys Cloud (si se habilita, RPA-03 pasa a modo API) | RPA-03 |
 | Q-75 | Límite del desplegable de asesores en Trace (416) | Formularios de Trace |
 | — | Columnas del consolidado y destinatarios por carril | INT-CIERRE |
 
@@ -126,7 +126,7 @@ Se armó a partir de lo útil de `GUIA_BASE_NUEVO_RPA.md`: núcleo, inicio de se
 - Crear el perfil `.hep` propio del robot, sin Auto Sign On, en la máquina RPA.
 
 ### De desarrollo
-- **RPA-03:** implementar el driver de Genesys cuando se conozcan el inicio de sesión y la descarga.
+- **RPA-03:** con el usuario, confirmar URL del portal, región, selectores de la descarga y la vista de una llamada sin permiso (`config/genesys.json`, `por_validar`).
 - **PISA:** validar las anclas de la pantalla `busqueda_numero` con la primera captura real.
 - **ETA:** implementar la regla de la fila celeste del día en el detalle (RS-09).
 - **Trace:** confirmar rutas y nombres de campos contra la guía de integración rev. 9.
@@ -136,6 +136,6 @@ Se armó a partir de lo útil de `GUIA_BASE_NUEVO_RPA.md`: núcleo, inicio de se
 
 ## 4. Próximos pasos sugeridos
 1. Ejecutar los scripts de BD en ginebrat y probar `cgt13 RPA-01 --forzar` contra la base.
-2. Con un usuario autorizado para pruebas, correr `cgt13-pisa-diagnostico --login` en la máquina RPA y `cgt13-eta-diagnostico --login`.
+2. Con un usuario autorizado para pruebas, correr `cgt13-pisa-diagnostico --login` en la máquina RPA, `cgt13-eta-diagnostico --login` y `cgt13-genesys-diagnostico --login --mfa manual`.
 3. Con las llaves de Echo y Trace, probar INT-ECHO e INT-CIERRE (etapa 1).
 4. Encender las piezas por etapa a medida que pasan su criterio de salida.

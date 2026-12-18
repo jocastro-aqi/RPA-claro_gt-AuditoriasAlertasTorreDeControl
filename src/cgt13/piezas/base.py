@@ -47,6 +47,18 @@ class Pieza:
         self.reintentar(lambda: eta.iniciar_sesion(cred))
         return eta
 
+    def genesys(self):
+        """Genesys por interfaz (usuario de servicio en préstamo) o por API, según genesys.modo."""
+        from ..drivers.genesys import driver_desde_config
+        modo_ui = self.cfg.obtener("genesys.modo") == "ui"
+        cred = self.ctx.credencial("GENESYS") if modo_ui else None
+        alias = cred.alias if cred else "genesys-api"
+        g = driver_desde_config(self.cfg, self.ctx.secretos, alias, url_portal=os.environ.get("CGT13_GENESYS_URL", ""),
+                                region=os.environ.get("CGT13_GENESYS_REGION", ""), guardar_evidencia=self.evidencia)
+        self.ctx.al_terminar(g.cerrar_sesion)
+        self.reintentar(lambda: g.iniciar_sesion(cred))
+        return g
+
     def trace(self, carril: dict):
         from ..drivers.trace_api import TraceApi
         return TraceApi(os.environ.get("CGT13_TRACE_URL", ""), self.ctx.secretos.clave(carril["trace_clave"]),

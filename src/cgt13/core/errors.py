@@ -76,6 +76,15 @@ class CambioContrasenaRequerido(ErrorCredencial):
     evento = "APP_CAMBIO_CONTRASENA_REQUERIDO"
 
 
+class MfaRequerido(ErrorCredencial):
+    """El aplicativo pide segundo factor y la pieza no tiene cómo darlo (sin semilla TOTP en modo desatendido)."""
+    evento = "APP_MFA_REQUERIDO"
+
+
+class CuentaBloqueada(ErrorCredencial):
+    evento = "APP_CUENTA_BLOQUEADA"
+
+
 # --- negocio: la orden pasa a excepción para el supervisor ------------------------------
 class ExcepcionNegocio(Cgt13Error):
     evento = "EXCEPCION_NEGOCIO"
@@ -83,6 +92,12 @@ class ExcepcionNegocio(Cgt13Error):
     def __init__(self, motivo: str, mensaje: str = "", **kw):
         super().__init__(mensaje or motivo, **kw)
         self.motivo = motivo
+
+
+class LlamadaNoDisponible(ExcepcionNegocio):
+    """La grabación no existe en Genesys o el usuario no tiene permiso (asesor de Guatemala, D-07):
+    el campo de llamada es «no» y no se sube a Echo."""
+    evento = "LLAMADA_NO_DISPONIBLE"
 
 
 class CuotaAgotada(ExcepcionNegocio):

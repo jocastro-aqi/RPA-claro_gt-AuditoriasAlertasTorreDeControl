@@ -21,6 +21,7 @@ dev  = ["pytest>=8", "openpyxl>=3.1"]
 [project.scripts]
 cgt13 = "cgt13.cli.ejecutar:main"                       # ejecuta una pieza por código
 cgt13-pisa-diagnostico = "cgt13.cli.diagnostico_pisa:main"
+cgt13-genesys-diagnostico = "cgt13.cli.diagnostico_genesys:main"
 cgt13-eta-diagnostico  = "cgt13.cli.diagnostico_eta:main"
 
 [tool.setuptools.packages.find]
